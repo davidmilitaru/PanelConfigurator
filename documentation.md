@@ -188,13 +188,25 @@ The application calculates and visualizes the daily and annual evolution of thes
 
 The optimization engine is implemented using SciPy's `differential_evolution` algorithm.
 
-The objective is to identify the optimal number of panels from each of the three available categories.
+The objective is to identify the optimal number of panels from each of the three available categories. This can be formulated as a constrained, mixed-integer optimization problem: the algorithm searches for a combination of panel counts, evaluates its technical and financial performance, and selects configurations that provide a high investment return while satisfying the user's requirements.
 
 The decision variables are:
 
 - Number of low-cost panels.
 - Number of standard panels.
 - Number of high-efficiency panels.
+
+Let the decision vector be:
+
+\[
+\mathbf{x} = (n_L, n_S, n_H)
+\]
+
+where \(n_L\), \(n_S\), and \(n_H\) denote the number of low-cost, standard, and high-efficiency panels, respectively. Since physical panel counts must be non-negative integers:
+
+\[
+n_L, n_S, n_H \in \mathbb{Z}_{\geq 0}
+\]
 
 ### Objective function
 
@@ -212,31 +224,114 @@ The financial model considers:
 
 The model estimates the financial benefits of installing photovoltaic panels by comparing the household's electricity costs with and without the photovoltaic system.
 
-The objective function is implemented as a minimization problem by minimizing the negative NPV.
+In general, the five-year NPV for a candidate configuration \(\mathbf{x}\) can be expressed as:
+
+\[
+\operatorname{NPV}(\mathbf{x}) =
+-\operatorname{CAPEX}(\mathbf{x})
++
+\sum_{t=1}^{5}
+\frac{
+B_t(\mathbf{x}) - \operatorname{OPEX}_t(\mathbf{x})
+}{
+(1+r)^t
+}
+\]
+
+where:
+
+- \(\operatorname{CAPEX}(\mathbf{x})\) is the initial investment cost associated with the selected panel configuration.
+- \(B_t(\mathbf{x})\) represents the financial benefit in year \(t\), including the reduction in grid electricity expenditure and revenue from surplus electricity injected into the grid.
+- \(\operatorname{OPEX}_t(\mathbf{x})\) is the operating expenditure in year \(t\).
+- \(r\) is the investment discount rate.
+- The summation covers the five-year evaluation period.
+
+The optimization objective is therefore:
+
+\[
+\max_{\mathbf{x}} \operatorname{NPV}(\mathbf{x})
+\]
+
+The objective function is implemented as a minimization problem by minimizing the negative NPV:
+
+\[
+f(\mathbf{x}) = -\operatorname{NPV}(\mathbf{x})
+\]
+
+This allows the problem to be handled by SciPy's minimization-oriented Differential Evolution implementation.
 
 ### Constraints
 
-The optimization considers two main constraints:
+The optimization considers two main constraints.
 
 **1. Maximum number of panels**
 
 The total number of installed panels cannot exceed the maximum capacity specified by the user, based on the available installation area.
 
+If \(N_{\max}\) denotes this user-defined limit, the constraint is:
+
+\[
+n_L + n_S + n_H \leq N_{\max}
+\]
+
 **2. Minimum self-sufficiency**
 
 The resulting configuration must satisfy the minimum self-sufficiency percentage specified by the user.
 
-Configurations that violate these requirements receive penalty values in the objective function, encouraging the optimization algorithm to search for feasible solutions.
+Let \(\operatorname{SS}(\mathbf{x})\) denote the self-sufficiency achieved by a candidate configuration, and let \(\operatorname{SS}_{\min}\) be the minimum required value. The constraint is:
+
+\[
+\operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
+\]
+
+Together, the constraints define the feasible set of configurations:
+
+\[
+\mathcal{F} =
+\left\{
+\mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}
+\;\middle|\;
+n_L+n_S+n_H \leq N_{\max},
+\quad
+\operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
+\right\}
+\]
+
+The constrained optimization problem can consequently be summarized as:
+
+\[
+\boxed{
+\begin{aligned}
+\max_{\mathbf{x}} \quad & \operatorname{NPV}(\mathbf{x}) \\
+\text{subject to} \quad
+& n_L+n_S+n_H \leq N_{\max}, \\
+& \operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}, \\
+& \mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}.
+\end{aligned}
+}
+\]
+
+Configurations that violate these requirements receive penalty values in the objective function, encouraging the optimization algorithm to search for feasible solutions. Conceptually, the implementation therefore evaluates a penalized minimization objective of the form:
+
+\[
+f_{\mathrm{penalty}}(\mathbf{x})
+=
+-\operatorname{NPV}(\mathbf{x})
++
+P(\mathbf{x})
+\]
+
+where \(P(\mathbf{x})\) represents the penalty applied to configurations that violate the constraints. The exact penalty values and implementation-specific calculation are determined by the code; the expression above describes the general role of the penalty term rather than prescribing a different penalty function.
 
 ### Differential Evolution
 
 Differential Evolution is a population-based stochastic optimization algorithm that explores the search space using candidate solutions and evolutionary operations.
 
-In this application, it is used to search for an advantageous combination of the three photovoltaic panel categories.
+In this application, it is used to search for an advantageous combination of the three photovoltaic panel categories. Each candidate solution represents a proposed panel configuration. The objective function evaluates that configuration by estimating its financial return, while the penalty mechanism discourages solutions that fail to meet the installation or self-sufficiency requirements.
 
 The implementation uses the `best1bin` strategy and allows up to 500 iterations.
 
-Since the optimization variables represent discrete panel counts, the candidate values are converted to integers before evaluating the objective function.
+Since the optimization variables represent discrete panel counts, the candidate values are converted to integers before evaluating the objective function. This accommodates the practical requirement that the number of installed panels must be whole-valued, even though Differential Evolution operates on numerical candidate vectors.
 
 The optimization process ultimately returns the recommended panel combination and its estimated five-year NPV.
 
