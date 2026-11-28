@@ -198,15 +198,15 @@ The decision variables are:
 
 Let the decision vector be:
 
-\[
+$$
 \mathbf{x} = (n_L, n_S, n_H)
-\]
+$$
 
-where \(n_L\), \(n_S\), and \(n_H\) denote the number of low-cost, standard, and high-efficiency panels, respectively. Since physical panel counts must be non-negative integers:
+where $\(n_L\)$, $\(n_S\)$, and $\(n_H\)$ denote the number of low-cost, standard, and high-efficiency panels, respectively. Since physical panel counts must be non-negative integers:
 
-\[
+$$
 n_L, n_S, n_H \in \mathbb{Z}_{\geq 0}
-\]
+$$
 
 ### Objective function
 
@@ -226,7 +226,7 @@ The model estimates the financial benefits of installing photovoltaic panels by 
 
 In general, the five-year NPV for a candidate configuration \(\mathbf{x}\) can be expressed as:
 
-\[
+$$
 \operatorname{NPV}(\mathbf{x}) =
 -\operatorname{CAPEX}(\mathbf{x})
 +
@@ -236,27 +236,27 @@ B_t(\mathbf{x}) - \operatorname{OPEX}_t(\mathbf{x})
 }{
 (1+r)^t
 }
-\]
+$$
 
 where:
 
-- \(\operatorname{CAPEX}(\mathbf{x})\) is the initial investment cost associated with the selected panel configuration.
-- \(B_t(\mathbf{x})\) represents the financial benefit in year \(t\), including the reduction in grid electricity expenditure and revenue from surplus electricity injected into the grid.
-- \(\operatorname{OPEX}_t(\mathbf{x})\) is the operating expenditure in year \(t\).
-- \(r\) is the investment discount rate.
+- $\(\operatorname{CAPEX}(\mathbf{x})\)$ is the initial investment cost associated with the selected panel configuration.
+- $\(B_t(\mathbf{x})\)$ represents the financial benefit in year $\(t\)$, including the reduction in grid electricity expenditure and revenue from surplus electricity injected into the grid.
+- $\(\operatorname{OPEX}_t(\mathbf{x})\)$ is the operating expenditure in year $\(t\)$.
+- $\(r\)$ is the investment discount rate.
 - The summation covers the five-year evaluation period.
 
 The optimization objective is therefore:
 
-\[
+$$
 \max_{\mathbf{x}} \operatorname{NPV}(\mathbf{x})
-\]
+$$
 
 The objective function is implemented as a minimization problem by minimizing the negative NPV:
 
-\[
+$$
 f(\mathbf{x}) = -\operatorname{NPV}(\mathbf{x})
-\]
+$$
 
 This allows the problem to be handled by SciPy's minimization-oriented Differential Evolution implementation.
 
@@ -268,25 +268,25 @@ The optimization considers two main constraints.
 
 The total number of installed panels cannot exceed the maximum capacity specified by the user, based on the available installation area.
 
-If \(N_{\max}\) denotes this user-defined limit, the constraint is:
+If $\(N_{\max}\)$ denotes this user-defined limit, the constraint is:
 
-\[
+$$
 n_L + n_S + n_H \leq N_{\max}
-\]
+$$
 
 **2. Minimum self-sufficiency**
 
 The resulting configuration must satisfy the minimum self-sufficiency percentage specified by the user.
 
-Let \(\operatorname{SS}(\mathbf{x})\) denote the self-sufficiency achieved by a candidate configuration, and let \(\operatorname{SS}_{\min}\) be the minimum required value. The constraint is:
+Let $\(\operatorname{SS}(\mathbf{x})\)$ denote the self-sufficiency achieved by a candidate configuration, and let $\(\operatorname{SS}_{\min}\)$ be the minimum required value. The constraint is:
 
-\[
+$$
 \operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
-\]
+$$
 
 Together, the constraints define the feasible set of configurations:
 
-\[
+$$
 \mathcal{F} =
 \left\{
 \mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}
@@ -295,11 +295,11 @@ n_L+n_S+n_H \leq N_{\max},
 \quad
 \operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
 \right\}
-\]
+$$
 
 The constrained optimization problem can consequently be summarized as:
 
-\[
+$$
 \boxed{
 \begin{aligned}
 \max_{\mathbf{x}} \quad & \operatorname{NPV}(\mathbf{x}) \\
@@ -309,19 +309,19 @@ The constrained optimization problem can consequently be summarized as:
 & \mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}.
 \end{aligned}
 }
-\]
+$$
 
 Configurations that violate these requirements receive penalty values in the objective function, encouraging the optimization algorithm to search for feasible solutions. Conceptually, the implementation therefore evaluates a penalized minimization objective of the form:
 
-\[
+$$
 f_{\mathrm{penalty}}(\mathbf{x})
 =
 -\operatorname{NPV}(\mathbf{x})
 +
 P(\mathbf{x})
-\]
+$$
 
-where \(P(\mathbf{x})\) represents the penalty applied to configurations that violate the constraints. The exact penalty values and implementation-specific calculation are determined by the code; the expression above describes the general role of the penalty term rather than prescribing a different penalty function.
+where $\(P(\mathbf{x})\)$ represents the penalty applied to configurations that violate the constraints. The exact penalty values and implementation-specific calculation are determined by the code; the expression above describes the general role of the penalty term rather than prescribing a different penalty function.
 
 ### Differential Evolution
 
@@ -423,5 +423,9 @@ This project combines several areas of software development and applied engineer
 PanelConfigurator was developed during the mandatory summer practical training programme undertaken in the third year of the Bachelor's degree in Automatic Control and Computer Science.
 
 The work progressed from household energy consumption and solar irradiation analysis to the development of technical indicators, an optimization engine, and an interactive web application.
+
+## Bibliography
+
+1. **Simoiu, M. S., Fagarasan, I., Ploix, S., & Calofir, V. (2021).** *Optimising the self-consumption and self-sufficiency: A novel approach for adequately sizing a photovoltaic plant with application to a metropolitan station.* Journal of Cleaner Production, 327, 129399. https://doi.org/10.1016/j.jclepro.2021.129399
 
 The project provided practical experience in combining mathematical optimization with software engineering, database management, and data visualization to address an applied renewable energy problem.
