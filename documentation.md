@@ -201,12 +201,12 @@ The optimization considers three categories of photovoltaic panels, each charact
 
 The optimization algorithm searches for the number of panels to install from each category. The decision vector is defined as:
 
-$$
+```math
 \mathbf{x} =
 \begin{bmatrix}
 n_L & n_S & n_H
 \end{bmatrix}
-$$
+```
 
 where:
 
@@ -216,9 +216,9 @@ where:
 
 Since the number of installed panels must be a non-negative integer, the decision variables satisfy:
 
-$$
-n_L,n_S,n_H \in \mathbb{Z}_{\geq 0}
-$$
+```math
+n_L, n_S, n_H \in \mathbb{Z}_{\geq 0}
+```
 
 ### Financial Model
 
@@ -228,37 +228,37 @@ The NPV represents the present value of the expected financial benefits generate
 
 A general representation of the financial objective is:
 
-$$
-\operatorname{NPV}(\mathbf{x}) =
--\operatorname{CAPEX}(\mathbf{x})
+```math
+\mathrm{NPV}(\mathbf{x}) =
+-\mathrm{CAPEX}(\mathbf{x})
 +
 \sum_{t=1}^{5}
 \frac{
-B_t(\mathbf{x})-\operatorname{OPEX}_t(\mathbf{x})
+B_t(\mathbf{x}) - \mathrm{OPEX}_t(\mathbf{x})
 }{
 (1+r)^t
 }
-$$
+```
 
 where:
 
-- $\operatorname{CAPEX}(\mathbf{x})$ represents the initial investment required for the selected panel configuration.
+- $\mathrm{CAPEX}(\mathbf{x})$ represents the initial investment required for the selected panel configuration.
 - $B_t(\mathbf{x})$ represents the financial benefits obtained during year $t$, including savings from reduced grid electricity purchases and revenue from injected surplus electricity.
-- $\operatorname{OPEX}_t(\mathbf{x})$ represents the operating expenses during year $t$.
+- $\mathrm{OPEX}_t(\mathbf{x})$ represents the operating expenses during year $t$.
 - $r$ is the discount rate.
 - $t$ represents the year of the investment period.
 
 The optimization problem therefore aims to find the configuration that maximizes the five-year NPV:
 
-$$
-\max_{\mathbf{x}} \operatorname{NPV}(\mathbf{x})
-$$
+```math
+\max_{\mathbf{x}} \mathrm{NPV}(\mathbf{x})
+```
 
 Since SciPy's optimization routine performs minimization, the objective function is expressed as the negative NPV:
 
-$$
-f(\mathbf{x})=-\operatorname{NPV}(\mathbf{x})
-$$
+```math
+f(\mathbf{x}) = -\mathrm{NPV}(\mathbf{x})
+```
 
 ### Constraints
 
@@ -268,9 +268,9 @@ Two main constraints are considered during the optimization process.
 
 The installation is limited by the available surface area. The total number of installed panels cannot exceed the maximum value specified by the user:
 
-$$
-n_L+n_S+n_H \leq N_{\max}
-$$
+```math
+n_L + n_S + n_H \leq N_{\max}
+```
 
 where $N_{\max}$ represents the maximum permitted number of panels.
 
@@ -278,48 +278,48 @@ where $N_{\max}$ represents the maximum permitted number of panels.
 
 The resulting configuration must satisfy the minimum self-sufficiency percentage specified by the user.
 
-Let $\operatorname{SS}(\mathbf{x})$ denote the self-sufficiency achieved by a candidate configuration, and let $\operatorname{SS}_{\min}$ be the minimum required value. The constraint is:
+Let $\mathrm{SS}(\mathbf{x})$ denote the self-sufficiency achieved by a candidate configuration, and let $\mathrm{SS}_{\min}$ be the minimum required value. The constraint is:
 
-$$
-\operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
-$$
+```math
+\mathrm{SS}(\mathbf{x}) \geq \mathrm{SS}_{\min}
+```
 
 Together, the constraints define the feasible set of configurations:
 
-$$
+```math
 \mathcal{F} =
 \left\{
 \mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}
 \;\middle|\;
-n_L+n_S+n_H \leq N_{\max},
+n_L + n_S + n_H \leq N_{\max},
 \quad
-\operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}
+\mathrm{SS}(\mathbf{x}) \geq \mathrm{SS}_{\min}
 \right\}
-$$
+```
 
 The constrained optimization problem can consequently be summarized as:
 
-$$
+```math
 \boxed{
 \begin{aligned}
-\max_{\mathbf{x}} \quad & \operatorname{NPV}(\mathbf{x}) \\
+\max_{\mathbf{x}} \quad & \mathrm{NPV}(\mathbf{x}) \\
 \text{subject to} \quad
-& n_L+n_S+n_H \leq N_{\max}, \\
-& \operatorname{SS}(\mathbf{x}) \geq \operatorname{SS}_{\min}, \\
+& n_L + n_S + n_H \leq N_{\max}, \\
+& \mathrm{SS}(\mathbf{x}) \geq \mathrm{SS}_{\min}, \\
 & \mathbf{x} \in \mathbb{Z}_{\geq 0}^{3}.
 \end{aligned}
 }
-$$
+```
 
 Configurations that violate these requirements receive penalty values in the objective function, encouraging the optimization algorithm to search for feasible solutions. Conceptually, the implementation therefore evaluates a penalized minimization objective of the form:
 
-$$
+```math
 f_{\mathrm{penalty}}(\mathbf{x})
 =
--\operatorname{NPV}(\mathbf{x})
+-\mathrm{NPV}(\mathbf{x})
 +
 P(\mathbf{x})
-$$
+```
 
 where $P(\mathbf{x})$ represents the penalty applied to configurations that violate the constraints. The exact penalty values and implementation-specific calculation are determined by the code; the expression above describes the general role of the penalty term rather than prescribing a different penalty function.
 
